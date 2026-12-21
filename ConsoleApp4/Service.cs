@@ -4,6 +4,13 @@ using System.Text.Json;
 
 namespace ConsoleApp4
 {
+   public class ServiceResponse<T>
+    {
+        public T Data { get; set; }
+        public bool IsSuccess { get; set; }
+        public string ErrorMessage { get; set; }
+    }
+
     public class Service
     {
         /// <summary>
@@ -91,6 +98,48 @@ namespace ConsoleApp4
                 Console.WriteLine(ex.Message);
                 return null;
             }
+        }
+
+        public async Task<ServiceResponse<Todo>> CreateTodo(Todo todo)
+        {
+            string json=JsonSerializer.Serialize(todo, _jsonOptions);
+            StringContent content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+            try
+            {
+                HttpResponseMessage response = await _httpClient.PostAsync("/Todos", content);
+                if (response.IsSuccessStatusCode)
+                {
+                    string responseContent = await response.Content.ReadAsStringAsync();
+                    todo = JsonSerializer.Deserialize<Todo>(responseContent, _jsonOptions);
+                    return new ServiceResponse<Todo>
+                    {
+                        Data = todo,
+                        IsSuccess = true,
+                        ErrorMessage = null
+                    };
+                }
+                else
+                {
+
+                  return new ServiceResponse<Todo>
+                  {
+                      Data = null,
+                      IsSuccess = false,
+                      ErrorMessage = $"Error:{((int)response.StatusCode)}- {response.StatusCode}"
+                  };
+                }
+            }
+            catch(Exception ex)
+            {
+                return new ServiceResponse<Todo>
+                {
+                    Data = null,
+                    IsSuccess = false,
+                    ErrorMessage = ex.Message
+                };
+            }
+            
+
         }
 
 

@@ -23,25 +23,61 @@ namespace ConsoleApp4
             //Console.WriteLine(t2.TitleTodo);
             //Console.WriteLine(t2.Completed);
             #endregion
-           
-            
-            // יצירת מופע של המחלקה Service
-            Service service = new Service();
-            // קריאה לפעולה GetTodosAsync כדי לקבל את רשימת המשימות Todo
-            List<Todo> todos = await service.GetTodosAsync();
-            // בדיקה אם הרשימה שהתקבלה היא null (כלומר, לא התקבלה רשימת משימות)
-            if (todos==null)
+            try
             {
-                Console.WriteLine("Failed to retrieve todos.");
-                return;
+                Todo t = null;
+                Console.WriteLine(t.Id);
             }
-            // הדפסת פרטי כל משימה ברשימת המשימות שהתקבלה
-            foreach (Todo t in todos.Where(t=>t.Completed==false))
-                Console.WriteLine($"Id: {t.Id}, Title: {t.TitleTodo}, Completed: {t.Completed}");
-
-            Console.WriteLine("------------------------------------------");
-            Post p = await service.GetPostsByIdAsync(3);
-            Console.WriteLine($"Id: {p.Id}, Title: {p.Title}, Body: {p.Body}");
+            catch(NullReferenceException ex)
+            {
+                Console.WriteLine( $"t is null: {ex.Message}");
+            }
+                        
+                        // יצירת מופע של המחלקה Service
+                        Service service = new Service();
+            
+                        /*
+                        #region Getters Services
+                        // קריאה לפעולה GetTodosAsync כדי לקבל את רשימת המשימות Todo
+                        List<Todo> todos = await service.GetTodosAsync();
+                        // בדיקה אם הרשימה שהתקבלה היא null (כלומר, לא התקבלה רשימת משימות)
+                        if (todos==null)
+                        {
+                            Console.WriteLine("Failed to retrieve todos.");
+                            return;
+                        }
+                        // הדפסת פרטי כל משימה ברשימת המשימות שהתקבלה
+                        foreach (Todo t in todos.Where(t=>t.Completed==false))
+                            Console.WriteLine($"Id: {t.Id}, Title: {t.TitleTodo}, Completed: {t.Completed}");
+            
+                        Console.WriteLine("------------------------------------------");
+                        Post p = await service.GetPostsByIdAsync(3);
+                        Console.WriteLine($"Id: {p.Id}, Title: {p.Title}, Body: {p.Body}");
+                        #endregion
+                    }
+                }
+            }
+            */
+                        #region Post Services
+                        // יצירת מופע של Todo חדש
+                        Todo newTodo = new Todo
+                        {
+                            UserId = 1,
+                            TitleTodo = "Learn C#",
+                            Completed = false
+                        };
+                        // קריאה לפעולה CreateTodo כדי לשלוח את המשימה החדשה ל-API
+            ServiceResponse<Todo> response = await service.CreateTodo(newTodo);
+            // בדיקה אם הפעולה הצליחה והדפסת פרטי המשימה שנוצרה או הודעת שגיאה
+            if (response.IsSuccess)
+            {
+                Console.WriteLine($"Created Todo: Id: {response.Data.Id}, Title: {response.Data.TitleTodo}, Completed: {response.Data.Completed}");
+            }
+            else
+            {
+                Console.WriteLine($"Failed to create todo. Error: {response.ErrorMessage}");
+            }
+            #endregion
         }
     }
 }
