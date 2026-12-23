@@ -46,6 +46,43 @@ namespace ConsoleApp4
             _jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         }
 
+        // ----------------------------------- הפעולות מהשאלות ----------------------------------------------
+        public async Task<List<User>> GetUsersAsync()
+        {
+            HttpResponseMessage response = await _httpClient.GetAsync("/users");
+            if (response.IsSuccessStatusCode)
+            {
+                string json = await response.Content.ReadAsStringAsync();
+                List<User> users = JsonSerializer.Deserialize<List<User>>(json, _jsonOptions);
+                return users;
+            }
+            else
+            {
+                throw new Exception($"Error:{((int)response.StatusCode)}- {response.StatusCode}");
+            }
+        }
+        public async Task<User> GetUserByIdAsync(int id)
+        {
+            HttpResponseMessage response = await _httpClient.GetAsync($"/users/{id}");
+            if (response.IsSuccessStatusCode)
+            {
+                string json = await response.Content.ReadAsStringAsync();
+                User user = JsonSerializer.Deserialize<User>(json, _jsonOptions);
+                return user;
+            }
+            else
+            {
+                throw new Exception($"Error:{((int)response.StatusCode)}- {response.StatusCode}");
+            }
+        }
+        public async Task<string> DeleteUserByIdAsync(int id)
+        {
+            using HttpResponseMessage response = await _httpClient.DeleteAsync($"/users/{id}");
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadAsStringAsync();
+        }
+
+
         /// <summary>מבצע בקשת GET ומחזיר את כל משימות Todo מה-API.</summary>
         /// <returns>רשימת משימות המתקבלת מה-API, או null אם הבקשה נכשלה.</returns>
         public async Task<List<Todo>> GetTodosAsync()
